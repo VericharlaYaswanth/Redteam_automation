@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Security Dashboard</h2>
+
+<div class="stats">
+    <div class="stat-box total">Total Scans<br><br>{{ total }}</div>
+    <div class="stat-box high">High Risk<br><br>{{ high }}</div>
+    <div class="stat-box medium">Medium Risk<br><br>{{ medium }}</div>
+    <div class="stat-box low">Low Risk<br><br>{{ low }}</div>
+</div>
+
+<br>
+
+<!-- Charts side by side -->
+<div style="display:flex; gap:30px; align-items:flex-start; flex-wrap:wrap;">
+    <!-- Line Chart - left -->
+    <canvas id="scanTrendChart" width="400" height="400"></canvas>
+
+    <!-- Pie Chart - middle -->
+    <canvas id="riskPieChart" width="400" height="400"></canvas>
+
+    <!-- Bar Chart - right -->
+    <canvas id="riskBarChart" width="400" height="400"></canvas>
+</div>
+
+<br><br>
+
+<h3>Scan History</h3>
+
+<table style="width:100%; background:#1f2937; border-radius:8px; overflow:hidden;">
+    <tr style="background:#111827;">
+        <th style="padding:10px;">Target</th>
+        <th>Risk</th>
+        <th>Time</th>
+        <th>Details (Issues & Recommendations)</th>
+    </tr>
+
+    {% for scan in history %}
+    <tr style="text-align:center; vertical-align: top;">
+        <td style="padding:10px;">{{ scan.target }}</td>
+        <td>{{ scan.risk }}</td>
+        <td>{{ scan.time }}</td>
+        <td style="text-align:left; padding:5px 10px;">
+            {% if scan.issues %}
+                {% for issue in scan.issues %}
+                    <div style="margin-bottom:10px; padding:5px 10px; border-left: 4px solid {% if issue.severity == 'High' %}#dc2626{% elif issue.severity == 'Medium' %}#d97706{% else %}#16a34a{% endif %}; background:#1f2937;">
+                        <strong>Issue:</strong> {{ issue.name }}<br>
+                        <strong>Severity:</strong> {{ issue.severity }}<br>
+                        <strong>Recommendation:</strong> {{ issue.recommendation }}
+                    </div>
+                    <hr style="border-color:#111827;">
+                {% endfor %}
+            {% else %}
+                None
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br><br>
+
+<a href="{{ url_for('export_pdf') }}">
+    <button>Download PDF Report</button>
+</a>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // ---------------- Pie Chart ----------------
+    const pieCtx = document.getElementById('riskPieChart').getContext('2d');
+    new Chart(pieCtx, {
+        type: 'pie',
+        data: {
+            labels: ['High', 'Medium', 'Low'],
+            datasets: [{
+                data: [{{ high }}, {{ medium }}, {{ low }}],
+                backgroundColor: ['#dc2626', '#d97706', '#16a34a']
+            }]
+        },
+        options: {
+            responsive: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    // ---------------- Bar Chart ----------------
+    const barCtx = document.getElementById('riskBarChart').getContext('2d');
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: ['High', 'Medium', 'Low'],
+            datasets: [{
+                label: 'Number of Scans',
+                data: [{{ high }}, {{ medium }}, {{ low }}],
+                backgroundColor: ['#dc2626', '#d97706', '#16a34a']
+            }]
+        },
+        options: {
+            responsive: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+
+    // ---------------- Line Chart (Scan Trend over Time) ----------------
+    const lineCtx = document.getElementById('scanTrendChart').getContext('2d');
+
+    // Prepare trend data
+    const scanDates = {{ history | map(attribute='time') | list | tojson }};
+    const dateCounts = {};
+    scanDates.forEach(dateTime => {
+        const date = dateTime.split(' ')[0]; // YYYY-MM-DD
+        dateCounts[date] = (dateCounts[date] || 0) + 1;
+    });
+
+    const sortedDates = Object.keys(dateCounts).sort();
+    const scanCounts = sortedDates.map(d => dateCounts[d]);
+
+    new Chart(lineCtx, {
+        type: 'line',
+        data: {
+            labels: sortedDates,
+            datasets: [{
+                label: 'Scans per Day',
+                data: scanCounts,
+                fill: false,
+                borderColor: '#3b82f6',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: false,
+            plugins: { legend: { display: true, position: 'bottom' } },
+            scales: {
+                y: { beginAtZero: true, stepSize: 1 }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

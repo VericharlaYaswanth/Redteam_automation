@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Scan Results</title>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            margin-top: 30px;
+        }
+
+        .risk-box {
+            margin: 20px auto;
+            padding: 10px;
+            width: 200px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .High {
+            background-color: #dc2626;
+        }
+
+        .Medium {
+            background-color: #f59e0b;
+        }
+
+        .Low {
+            background-color: #16a34a;
+        }
+
+        table {
+            margin: 30px auto;
+            border-collapse: collapse;
+            width: 70%;
+            background-color: #1e293b;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #334155;
+        }
+
+        th {
+            background-color: #b91c1c;
+        }
+
+        tr:hover {
+            background-color: #334155;
+        }
+
+        .buttons {
+            margin-top: 30px;
+        }
+
+        .buttons a {
+            text-decoration: none;
+            padding: 10px 20px;
+            margin: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            color: white;
+            background-color: #b91c1c;
+        }
+
+        .buttons a:hover {
+            background-color: #dc2626;
+        }
+
+        footer {
+            margin-top: 40px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🔴 Scan Results</h1>
+    <h3>Target: {{ target }}</h3>
+
+    <!-- Risk Level Display -->
+    <div class="risk-box {{ risk }}">
+        Risk Level: {{ risk }}
+    </div>
+
+    <!-- Results Table -->
+    <table>
+        <tr>
+            <th>Port</th>
+            <th>State</th>
+            <th>Service</th>
+        </tr>
+
+        {% for item in findings %}
+        <tr>
+            <td>{{ item.port }}</td>
+            <td>{{ item.state }}</td>
+            <td>{{ item.service }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <!-- Navigation Buttons -->
+    <div class="buttons">
+        <a href="/">🏠 Home</a>
+        <a href="/history">📜 History</a>
+        <a href="/dashboard">📊 Dashboard</a>
+    </div>
+
+    <footer>
+        Red Team Automation Platform | Built with Flask
+    </footer>
+
+</body>
+</html>

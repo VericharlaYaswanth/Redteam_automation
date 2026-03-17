@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+
+    <h2 style="text-align:center; color:red;">
+        🔴 Red Team Automation Platform
+    </h2>
+
+    <form method="POST">
+
+        <label>Enter Target IP or Domain</label>
+        <input type="text" name="target" placeholder="example.com or 192.168.1.1" required>
+
+        <button type="submit">Scan Target</button>
+
+    </form>
+
+</div>
+
+{% endblock %}
